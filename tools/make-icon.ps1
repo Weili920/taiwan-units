@@ -1,4 +1,4 @@
-# Draws res\app.ico: a rounded square in the app's colors with a white ring, as PNG images from 16 to 256 px.
+# Draws res\app.ico: a rounded square in the app's colors with two white arrows, as PNG images from 16 to 256 px.
 # Rerun after changing the design, then rebuild.
 #   powershell -ExecutionPolicy Bypass -File tools\make-icon.ps1
 # ASCII-only on purpose: PowerShell 5.1 reads a BOM-less .ps1 as the ANSI codepage.
@@ -32,10 +32,16 @@ foreach ($s in $sizes) {
     $fill = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, $top, $bottom, ([single]60)
     $g.FillPath($fill, $path)
 
-    # A white ring: replace it with the app's own sign.
-    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), ([single]($w * 0.11))
-    $k = $w * 0.24
-    $g.DrawEllipse($pen, $w * 0.5 - $k, $w * 0.5 - $k, 2 * $k, 2 * $k)
+    # Two white arrows, one each way: converting.
+    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), ([single][math]::Max(1.3, $w * 0.09))
+    $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+    $g.DrawLine($pen, (P 0.22 0.36), (P 0.76 0.36))
+    $g.DrawLines($pen, [System.Drawing.PointF[]]@((P 0.62 0.23), (P 0.76 0.36), (P 0.62 0.49)))
+    $g.DrawLine($pen, (P 0.78 0.64), (P 0.24 0.64))
+    $g.DrawLines($pen, [System.Drawing.PointF[]]@((P 0.38 0.51), (P 0.24 0.64), (P 0.38 0.77)))
+    $pen.Dispose()
 
     $g.Dispose()
     $ms = New-Object System.IO.MemoryStream
