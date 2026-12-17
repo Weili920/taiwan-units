@@ -29,7 +29,7 @@ constexpr wchar_t kDataName[] = L"TaiwanUnits";  // %LOCALAPPDATA%\TaiwanUnits
 constexpr COLORREF kBg = RGB(14, 16, 20);         // the page's background (--bg): no white flash
 constexpr int kUiResource = 2;                    // res/app.rc
 // Client sizes in CSS pixels: on first opening, and the smallest the page lays out well in.
-constexpr int kStartW = 1000, kStartH = 680, kMinW = 640, kMinH = 440;
+constexpr int kStartW = 520, kStartH = 680, kMinW = 380, kMinH = 460;
 
 constexpr UINT WM_APP_RUN = WM_APP + 1;   // lParam: a std::function<void()>* to run on the UI thread
 constexpr UINT WM_APP_SHOW = WM_APP + 2;  // another copy was started: show this one instead
@@ -49,11 +49,12 @@ constexpr Words kChinese{
     L"WebView2 無法啟動。"};
 
 HWND g_hwnd = nullptr;
-std::wstring g_dir;  // DataDir()
+std::wstring g_dir;  // DataDir(), or --data
 core::Settings g_cfg;
 const Words* g_words = &kEnglish;
 ComPtr<ICoreWebView2Controller> g_ctl;
 ComPtr<ICoreWebView2> g_view;
+bool g_test = false;  // --data: copies go to copied.txt, not the clipboard; runs alongside a normal copy
 
 void Fatal(const wchar_t* msg) { MessageBoxW(g_hwnd, msg, g_words->appName, MB_ICONERROR); }
 
@@ -164,13 +165,37 @@ void PostJson(const std::string& json) {
 }
 
 void SendBoot() {
-  std::string o = "{\"t\":\"boot\",\"lang\":";
-  core::Json(o, g_cfg.lang);
-  o += ",\"ui\":";
-  core::Json(o, g_words->lang);
-  o += ",\"version\":\"" APP_VERSION "\"}";
-  PostJson(o);
+  PostJson("{\"t\":\"boot\",\"ui\":\"" + std::string(g_words->lang) + "\",\"version\":\"" APP_VERSION "\",\"settings\":" +
+           core::SettingsJson(g_cfg) + ",\"test\":" + (g_test ? "true" : "false") + "}");
 }
+
+void Toast(const char* key) { PostJson(std::string("{\"t\":\"toast\",\"key\":\"") + key + "\"}"); }
+
+// Puts `text` on the clipboard. Under --data it goes to copied.txt instead, so tests never touch
+// the user's clipboard.
+bool CopyText(const std::string& text) {
+  if (g_test) return SaveData(L"copied.txt", text.data(), text.size());
+  const std::wstring w = Wide(text);
+  bool open = false;
+  for (int i = 0; i < 10 && !(open = OpenClipboard(g_hwnd) != 0); i++) Sleep(20);  // another app may have it
+  if (!open) return false;
+  bool ok = false;
+  if (EmptyClipboard()) {
+    if (HGLOBAL mem = GlobalAlloc(GMEM_MOVEABLE, (w.size() + 1) * sizeof(wchar_t))) {
+      if (void* p = GlobalLock(mem)) {
+        std::memcpy(p, w.c_str(), (w.size() + 1) * sizeof(wchar_t));
+        GlobalUnlock(mem);
+        ok = SetClipboardData(CF_UNICODETEXT, mem) != nullptr;
+      }
+      if (!ok) GlobalFree(mem);
+    }
+  }
+  CloseClipboard();
+  return ok;
+}
+
+// "Keep on top": the window stays above the others.
+void ApplyTop() { SetWindowPos(g_hwnd, g_cfg.top ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }
 
 // Messages from the page, handled after the WebView2 event returns. A new verb: here and in the
 // page's send() calls, and in docs/PLAN.md's message list.
@@ -185,6 +210,15 @@ void OnPage(const std::string& m) {
     SaveCfg();
     SetWindowTextW(g_hwnd, g_words->appName);
     SendBoot();
+  } else if (verb == "set") {  // set:<key>=<value>, as in settings.txt
+    const size_t eq = arg.find('=');
+    if (eq != std::string::npos && arg.substr(0, eq) != "lang" && core::SetValue(g_cfg, arg.substr(0, eq), arg.substr(eq + 1))) {
+      SaveCfg();
+      if (arg.substr(0, eq) == "top") ApplyTop();
+    }
+    SendBoot();
+  } else if (verb == "copy") {
+    if (!CopyText(arg)) Toast("copyFail");
   } else if (verb == "quit") {
     PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
   }
@@ -361,20 +395,35 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
+  // For tests: --data <folder> keeps everything there, copies to copied.txt and runs alongside a
+  // normal copy.
+  int argc = 0;
+  if (LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc)) {
+    for (int i = 1; i + 1 < argc; i++)
+      if (wcscmp(argv[i], L"--data") == 0) {
+        wchar_t full[MAX_PATH];
+        if (GetFullPathNameW(argv[++i], MAX_PATH, full, nullptr)) g_dir = full;
+        g_test = true;
+      }
+    LocalFree(argv);
+  }
+
   // One copy at a time: a second start shows the first one's window.
-  CreateMutexW(nullptr, FALSE, kMutex);
-  if (GetLastError() == ERROR_ALREADY_EXISTS) {
-    if (HWND other = FindWindowW(kClass, nullptr)) {
-      DWORD pid = 0;
-      GetWindowThreadProcessId(other, &pid);
-      AllowSetForegroundWindow(pid);
-      PostMessageW(other, WM_APP_SHOW, 0, 0);
+  if (!g_test) {
+    CreateMutexW(nullptr, FALSE, kMutex);
+    if (GetLastError() == ERROR_ALREADY_EXISTS) {
+      if (HWND other = FindWindowW(kClass, nullptr)) {
+        DWORD pid = 0;
+        GetWindowThreadProcessId(other, &pid);
+        AllowSetForegroundWindow(pid);
+        PostMessageW(other, WM_APP_SHOW, 0, 0);
+      }
+      return 0;
     }
-    return 0;
   }
   if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 1;
 
-  g_dir = DataDir();
+  if (g_dir.empty()) g_dir = DataDir();
   if (!g_dir.empty()) g_cfg = core::LoadSettings(ReadAll(g_dir + L"\\settings.txt"));
   g_words = &WordsFor(g_cfg.lang);
 
@@ -418,6 +467,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
   } else {
     ShowWindow(g_hwnd, show);
   }
+  ApplyTop();
   StartView();
 
   MSG msg;
