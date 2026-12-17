@@ -48,8 +48,9 @@ test('every data-t, data-tip key, tr() key and category name exists', () => {
   }
 });
 
-test('category ids fit core.h ValidCat, and units are unique', () => {
+test('category ids fit core.h ValidCat, units are unique, hints in both languages', () => {
   for (const c of CATEGORIES) {
+    if (c.hints) assert.equal(c.hints.zh.length, c.hints.en.length, c.id);
     assert.match(c.id, /^[a-z0-9-]{1,24}$/);
     const ids = c.units.map(u => u.id);
     assert.equal(new Set(ids).size, ids.length, c.id);

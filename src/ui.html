@@ -252,14 +252,18 @@ const PRICE_AREA = perUnit(AREA, ['ping', 'm2', 'jia', 'ha', 'ft2']);
 const PRICE_WEIGHT = [...perUnit(WEIGHT, ['jin', 'liang', 'kg', 'g', 'lb']), { id: 'g100', zh: '100 公克', en: '100 grams', per: true, f: 1 / 0.1 }];
 
 const CATEGORIES = [
-  { id: 'area', units: AREA, hints: ['1 坪 = 36 平方台尺 = 400/121 m² ≈ 3.3058 m²', '1 甲 = 10 分 = 2,934 坪 ≈ 0.96992 公頃'] },
-  { id: 'weight', units: WEIGHT, hints: ['1 台斤 = 16 台兩 = 600 公克', '1 台兩 = 10 台錢 = 37.5 公克'] },
-  { id: 'length', units: LENGTH, hints: ['1 台尺 = 10 台寸 = 10/33 公尺 ≈ 30.303 公分', '1 台丈 = 10 台尺'] },
-  { id: 'volume', units: VOLUME, hints: ['1 台升 = 10 台合 = 1.8039 公升', '1 杯 = 16 大匙 = 48 小匙'] },
-  { id: 'temp', units: TEMP, hints: ['°F = °C × 9/5 + 32', 'K = °C + 273.15'] },
-  { id: 'speed', units: SPEED, hints: ['1 節 = 1 海里／小時 = 1.852 公里／小時'] },
-  { id: 'price-area', units: PRICE_AREA, hints: ['每坪 1 萬 ≈ 每平方公尺 3,025'] },
-  { id: 'price-weight', units: PRICE_WEIGHT, hints: ['每台斤 60 = 每公斤 100 = 每 100 公克 10'] },
+  { id: 'area', units: AREA, hints: { zh: ['1 坪 = 36 平方台尺 = 400/121 m² ≈ 3.3058 m²', '1 甲 = 10 分 = 2,934 坪 ≈ 0.96992 公頃'],
+    en: ['1 ping = 36 square Taiwan feet = 400/121 m² ≈ 3.3058 m²', '1 chia = 10 fen = 2,934 ping ≈ 0.96992 ha'] } },
+  { id: 'weight', units: WEIGHT, hints: { zh: ['1 台斤 = 16 台兩 = 600 公克', '1 台兩 = 10 台錢 = 37.5 公克'],
+    en: ['1 catty = 16 taels = 600 g', '1 tael = 10 mace = 37.5 g'] } },
+  { id: 'length', units: LENGTH, hints: { zh: ['1 台尺 = 10 台寸 = 10/33 公尺 ≈ 30.303 公分', '1 台丈 = 10 台尺'],
+    en: ['1 Taiwan foot = 10 Taiwan inches = 10/33 m ≈ 30.303 cm', '1 Taiwan zhang = 10 Taiwan feet'] } },
+  { id: 'volume', units: VOLUME, hints: { zh: ['1 台升 = 10 台合 = 1.8039 公升', '1 杯 = 16 大匙 = 48 小匙'],
+    en: ['1 Taiwan sheng = 10 he = 1.8039 L', '1 cup = 16 tablespoons = 48 teaspoons'] } },
+  { id: 'temp', units: TEMP, hints: { zh: ['°F = °C × 9/5 + 32', 'K = °C + 273.15'], en: ['°F = °C × 9/5 + 32', 'K = °C + 273.15'] } },
+  { id: 'speed', units: SPEED, hints: { zh: ['1 節 = 1 海里／小時 = 1.852 公里／小時'], en: ['1 knot = 1 nautical mile an hour = 1.852 km/h'] } },
+  { id: 'price-area', units: PRICE_AREA, hints: { zh: ['每坪 1 萬 ≈ 每平方公尺 3,025'], en: ['10,000 per ping ≈ 3,025 per m²'] } },
+  { id: 'price-weight', units: PRICE_WEIGHT, hints: { zh: ['每台斤 60 = 每公斤 100 = 每 100 公克 10'], en: ['60 per catty = 100 per kg = 10 per 100 g'] } },
   { id: 'year', units: [] },
 ];
 
@@ -377,7 +381,7 @@ const COPY_ICON = '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="1
 
 function unitName(u) {
   const main = lang === 'zh-TW' ? u.zh : u.en;
-  const sub = lang === 'zh-TW' ? (u.sym || '') : u.zh + (u.sym ? ' · ' + u.sym : '');
+  const sub = lang === 'zh-TW' || u.en.includes(u.zh) ? (u.sym || '') : u.zh + (u.sym ? ' · ' + u.sym : '');
   return u.per ? [tr('perUnit', main), sub] : [main, sub];
 }
 
@@ -392,7 +396,7 @@ function drawUnits() {
   const units = year ? [{ id: 'ad', name: [tr('adYear'), ''] }, { id: 'roc', name: [tr('rocYear'), tr('rocYearHint')] }] : cat.units.map(u => ({ id: u.id, name: unitName(u) }));
   $('units').innerHTML = units.map(u => `<div class="unit" data-unit="${u.id}"><div class="name"><b>${esc(u.name[0])}</b>${u.name[1] ? `<small>${esc(u.name[1])}</small>` : ''}</div>` +
     `<input inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="${esc(u.name[0])}"><button data-copy title="${esc(tr('copy'))}" aria-label="${esc(tr('copy'))} ${esc(u.name[0])}">${COPY_ICON}</button></div>`).join('');
-  $('hints').innerHTML = (cat.hints || []).map(h => `<p>${esc(h)}</p>`).join('') + (cat.id.startsWith('price') ? `<p>${esc(tr('priceNote'))}</p>` : '');
+  $('hints').innerHTML = (cat.hints ? cat.hints[lang === 'zh-TW' ? 'zh' : 'en'] : []).map(h => `<p>${esc(h)}</p>`).join('') + (cat.id.startsWith('price') ? `<p>${esc(tr('priceNote'))}</p>` : '');
   const typed = from.unit && document.querySelector(`#units [data-unit="${from.unit}"] input`);
   if (typed) typed.value = from.text;  // drawn again (a setting changed): what was typed stays
   fill();
