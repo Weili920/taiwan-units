@@ -9,52 +9,168 @@
     --bg: #0e1014;           /* = main.cpp kBg */
     --card: #1b1e25;
     --line: #2a2e36;
+    --field: #12141a;
     --ink: #e8ebf0;
-    --muted: #8a909b;
-    --accent: #d9822b;
+    --muted: #969ca8;
+    --accent: #e8943f;
+    --button: #c5741f;
+    --bad: #f0686a;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); cursor: default;
-         -webkit-user-select: none; user-select: none;
-         font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; }
+         -webkit-user-select: none; user-select: none; overflow: hidden;
+         font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; }
   body.loading { visibility: hidden; }
   button, input, select { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
-  header h1 { margin: 0; font-size: 16px; font-weight: 650; }
-  main { flex: 1; display: grid; place-items: center; padding: 20px; }
-  .card { max-width: 460px; padding: 22px 24px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-align: center; }
-  .card h2 { margin: 0 0 6px; font-size: 20px; }
-  .card p { margin: 0; color: var(--muted); }
-  select { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: #15181d; cursor: pointer; }
-  select option { background: var(--card); }
+  svg.i { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 12px; border-radius: 8px;
+         border: 1px solid var(--line); background: #232730; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: #2b303b; }
+  .btn.primary { background: var(--button); border-color: var(--button); color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: #d4832c; }
+  .btn.icon { padding: 6px; }
+  .btn.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.quiet:hover { background: #232730; color: var(--ink); }
+  .btn.on { color: var(--accent); }
+
+  header { display: flex; align-items: center; gap: 6px; padding: 12px 14px 8px 18px; }
+  header h1 { margin: 0 auto 0 0; font-size: 16px; font-weight: 650; }
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 12px; }
+  .cats button { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--muted); cursor: pointer; }
+  .cats button:hover { color: var(--ink); }
+  .cats button.on { background: var(--button); border-color: var(--button); color: #fff; font-weight: 600; }
+  #page { flex: 1; min-height: 0; overflow-y: auto; padding: 0 18px 18px; }
+  .card { padding: 6px 8px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+
+  .unit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 9px; }
+  .unit.from { background: rgba(232, 148, 63, .09); }
+  .unit .name { min-width: 0; }
+  .unit .name b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unit .name small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unit input, .dates input { width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); text-align: right;
+                font-variant-numeric: tabular-nums; font-size: 15px; -webkit-user-select: text; user-select: text; }
+  .unit.from input { border-color: rgba(232, 148, 63, .6); }
+  input.bad { border-color: var(--bad) !important; }
+  .unit button { padding: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+  .unit button:hover { background: #2b303b; color: var(--ink); }
+  .unit button svg { width: 15px; height: 15px; }
+  .hints { margin: 12px 4px 0; color: var(--muted); font-size: 12.5px; }
+  .hints p { margin: 0 0 3px; }
+  .note { margin: 8px 6px 4px; color: var(--muted); font-size: 12.5px; }
+  .yearInfo { margin: 6px 6px 8px; padding: 10px 12px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); }
+  .yearInfo b { font-size: 18px; font-weight: 600; }
+  .yearInfo span { color: var(--muted); margin-left: 8px; }
+  .dates h3 { margin: 14px 6px 6px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .dates input { text-align: left; }
+  #dateNote { margin: 6px; color: var(--muted); font-size: 12.5px; min-height: 18px; }
+  #dateNote.bad { color: var(--bad); }
+
+  /* toast and dialogs */
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 7px 14px;
+           border-radius: 9px; background: #262b35; border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.45);
+           z-index: 9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #toast.bad { background: #3a1f22; border-color: rgba(240,104,106,.5); }
+  .overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 12px; background: rgba(5,6,8,.62); }
+  .dialog { width: 100%; max-width: 400px; max-height: 100%; overflow-y: auto; padding: 18px 20px; border-radius: 14px;
+            background: var(--card); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  .dialog h2 { margin: 0 0 14px; font-size: 16px; }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .set select { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); cursor: pointer; min-width: 150px; }
+  .set select option { background: var(--card); }
+  .check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  .dfoot { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .dfoot .about { margin-right: auto; color: var(--muted); font-size: 12.5px; }
 </style>
 </head>
 <body class="loading">
 <header>
   <h1 data-t="appName"></h1>
-  <select id="lang" aria-label="Language">
-    <option value="auto" data-t="langAuto"></option>
-    <option value="en">English</option>
-    <option value="zh-TW">繁體中文</option>
-  </select>
+  <button class="btn quiet icon" id="pin" data-tip="pin">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 7 3 3v2H6v-2l3-3z"/></svg>
+  </button>
+  <button class="btn quiet icon" id="openSettings" data-tip="settings">
+    <svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+  </button>
 </header>
-<main>
-  <div class="card">
-    <h2 id="hello"></h2>
-    <p data-t="startHere"></p>
+<nav class="cats" id="cats" role="tablist"></nav>
+<div id="page">
+  <section class="card" id="units"></section>
+  <div class="hints" id="hints"></div>
+  <section id="yearExtra" hidden>
+    <div class="yearInfo" id="yearInfo"></div>
+    <p class="note" data-t="zodiacNote"></p>
+    <div class="dates card">
+      <h3 data-t="dateHead"></h3>
+      <div class="unit"><div class="name"><b data-t="rocDate"></b><small data-t="rocDateHint"></small></div><input id="rocDate" inputmode="numeric" spellcheck="false" autocomplete="off"><span></span></div>
+      <div class="unit"><div class="name"><b data-t="adDate"></b><small data-t="adDateHint"></small></div><input id="adDate" inputmode="numeric" spellcheck="false" autocomplete="off"><span></span></div>
+      <p id="dateNote"></p>
+    </div>
+  </section>
+</div>
+<div id="toast" hidden></div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="dialog" role="dialog" aria-labelledby="setTitle">
+    <h2 id="setTitle" data-t="settings"></h2>
+    <label class="set"><span data-t="language"></span>
+      <select id="lang">
+        <option value="auto" data-t="langAuto"></option>
+        <option value="en">English</option>
+        <option value="zh-TW">繁體中文</option>
+      </select>
+    </label>
+    <label class="set"><span data-t="digits"></span>
+      <select id="digits"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="group"><span data-t="group"></span></label>
+    <label class="check"><input type="checkbox" id="top"><span data-t="pin"></span></label>
+    <div class="dfoot">
+      <span class="about" id="about"></span>
+      <button class="btn primary" id="done" data-t="done"></button>
+    </div>
   </div>
-</main>
+</div>
+
 <script>
 'use strict';
 // ---------- core (pure: no DOM) ----------
 // tests/core.test.js runs this part (from the line above to the "page" line): keep it free of the
 // DOM and of chrome.webview. Don't change the two marker lines.
 const WORDS = {
-  en: { appName: 'Taiwan Units', langAuto: 'Same as Windows', hello: 'Hello from {1}', startHere: 'Your app starts here: edit src/ui.html.' },
-  'zh-TW': { appName: '台灣單位換算', langAuto: '跟隨 Windows', hello: '{1}，你好', startHere: '從這裡開始：編輯 src/ui.html。' },
+  en: {
+    appName: 'Taiwan Units', langAuto: 'Same as Windows', settings: 'Settings', pin: 'Keep on top',
+    c_area: 'Area', c_weight: 'Weight', c_length: 'Length', c_volume: 'Volume', c_temp: 'Temperature', c_speed: 'Speed',
+    'c_price-area': 'Price per area', 'c_price-weight': 'Price per weight', c_year: 'ROC year',
+    copy: 'Copy', copied: 'Copied {1}', copyFail: 'Couldn\'t copy: another app is using the clipboard.',
+    perUnit: 'per {1}', priceNote: 'Type a price per one unit; the others follow. Any currency.',
+    adYear: 'Western year', rocYear: 'ROC year (民國)', rocYearHint: 'Before 1912: 民前 N, or -N',
+    yearInfo: 'Year of the {1}', zodiacNote: 'The animal and the 干支 change at Lunar New Year, not on 1 January.',
+    rocBefore: '{1} years before the ROC (民前 {1} 年)', rocText: 'ROC year {1} (民國 {1} 年)',
+    dateHead: 'A whole date', rocDate: 'ROC date', rocDateHint: '113/12/17 or 1131217', adDate: 'Western date', adDateHint: '2024-12-17 or 20241217',
+    badDate: 'Not a date: try 113/12/17 or 2024-12-17.', weekday: '{1}', daysAgo: '{1} days ago', daysAhead: 'in {1} days', today: 'today',
+    weekdays: 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday',
+    zodiac: 'Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooster Dog Pig',
+    language: 'Language', digits: 'Significant digits', group: 'Thousands with commas (12,345)', done: 'Done', about: 'Version {1} · MIT license',
+  },
+  'zh-TW': {
+    appName: '台灣單位換算', langAuto: '跟隨 Windows', settings: '設定', pin: '視窗置頂',
+    c_area: '面積', c_weight: '重量', c_length: '長度', c_volume: '容量', c_temp: '溫度', c_speed: '速度',
+    'c_price-area': '坪價', 'c_price-weight': '斤價', c_year: '民國年',
+    copy: '複製', copied: '已複製 {1}', copyFail: '無法複製：剪貼簿正被其他程式使用。',
+    perUnit: '每{1}', priceNote: '輸入任一單位的價格，其他跟著換算。幣別不限。',
+    adYear: '西元年', rocYear: '民國年', rocYearHint: '1912 年以前：民前 N 或 -N',
+    yearInfo: '{1}年', zodiacNote: '生肖和干支以農曆新年為界，不是 1 月 1 日。',
+    rocBefore: '民前 {1} 年', rocText: '民國 {1} 年',
+    dateHead: '完整日期', rocDate: '民國日期', rocDateHint: '113/12/17 或 1131217', adDate: '西元日期', adDateHint: '2024-12-17 或 20241217',
+    badDate: '不是日期：例如 113/12/17 或 2024-12-17。', weekday: '{1}', daysAgo: '{1} 天前', daysAhead: '{1} 天後', today: '今天',
+    weekdays: '星期日 星期一 星期二 星期三 星期四 星期五 星期六',
+    zodiac: '鼠 牛 虎 兔 龍 蛇 馬 羊 猴 雞 狗 豬',
+    language: '語言', digits: '有效位數', group: '千分位逗號（12,345）', done: '完成', about: '版本 {1} · MIT 授權',
+  },
 };
 let lang = 'en';
 function setLanguage(l) { lang = Object.prototype.hasOwnProperty.call(WORDS, l) ? l : 'en'; }
@@ -64,35 +180,341 @@ function tr(key, ...args) {
   return s.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] === undefined ? m : String(args[i - 1])));
 }
 
+// ---- the units ----
+// f: how many of the category's base unit one of it is (m², kg, m, L, m/s). Taiwan's own units are
+// the legal ones: 1 台尺 = 10/33 m, so 1 坪 = 36 平方台尺 = 400/121 m²; 1 甲 = 2934 坪; 1 台斤 = 600 g.
+const PING = 400 / 121;
+const AREA = [
+  { id: 'ping', zh: '坪', en: 'ping', f: PING },
+  { id: 'm2', zh: '平方公尺', en: 'square meter', sym: 'm²', f: 1 },
+  { id: 'jia', zh: '甲', en: 'chia (甲)', f: 2934 * PING },
+  { id: 'fen', zh: '分（土地）', en: 'fen (分, land)', f: 293.4 * PING },
+  { id: 'ha', zh: '公頃', en: 'hectare', sym: 'ha', f: 10000 },
+  { id: 'are', zh: '公畝', en: 'are', sym: 'a', f: 100 },
+  { id: 'km2', zh: '平方公里', en: 'square kilometer', sym: 'km²', f: 1e6 },
+  { id: 'chi2', zh: '平方台尺', en: 'square Taiwan foot', f: PING / 36 },
+  { id: 'ft2', zh: '平方英尺', en: 'square foot', sym: 'ft²', f: 0.09290304 },
+  { id: 'acre', zh: '英畝', en: 'acre', f: 4046.8564224 },
+];
+const WEIGHT = [
+  { id: 'jin', zh: '台斤', en: 'catty (台斤)', f: 0.6 },
+  { id: 'liang', zh: '台兩', en: 'tael (台兩)', f: 0.0375 },
+  { id: 'qian', zh: '台錢', en: 'mace (台錢)', f: 0.00375 },
+  { id: 'kg', zh: '公斤', en: 'kilogram', sym: 'kg', f: 1 },
+  { id: 'g', zh: '公克', en: 'gram', sym: 'g', f: 0.001 },
+  { id: 't', zh: '公噸', en: 'tonne', sym: 't', f: 1000 },
+  { id: 'lb', zh: '磅', en: 'pound', sym: 'lb', f: 0.45359237 },
+  { id: 'oz', zh: '盎司', en: 'ounce', sym: 'oz', f: 0.028349523125 },
+  { id: 'shijin', zh: '市斤（中國）', en: 'jin (China)', f: 0.5 },
+];
+const LENGTH = [
+  { id: 'cm', zh: '公分', en: 'centimeter', sym: 'cm', f: 0.01 },
+  { id: 'm', zh: '公尺', en: 'meter', sym: 'm', f: 1 },
+  { id: 'mm', zh: '公釐', en: 'millimeter', sym: 'mm', f: 0.001 },
+  { id: 'km', zh: '公里', en: 'kilometer', sym: 'km', f: 1000 },
+  { id: 'chi', zh: '台尺', en: 'Taiwan foot (台尺)', f: 10 / 33 },
+  { id: 'cun', zh: '台寸', en: 'Taiwan inch (台寸)', f: 1 / 33 },
+  { id: 'zhang', zh: '台丈', en: 'Taiwan zhang (台丈)', f: 100 / 33 },
+  { id: 'in', zh: '英寸', en: 'inch', sym: 'in', f: 0.0254 },
+  { id: 'ft', zh: '英尺', en: 'foot', sym: 'ft', f: 0.3048 },
+  { id: 'yd', zh: '碼', en: 'yard', sym: 'yd', f: 0.9144 },
+  { id: 'mi', zh: '英里', en: 'mile', sym: 'mi', f: 1609.344 },
+  { id: 'nmi', zh: '海里', en: 'nautical mile', sym: 'nmi', f: 1852 },
+];
+const VOLUME = [
+  { id: 'l', zh: '公升', en: 'liter', sym: 'L', f: 1 },
+  { id: 'ml', zh: '毫升', en: 'milliliter', sym: 'mL', f: 0.001 },
+  { id: 'm3', zh: '立方公尺', en: 'cubic meter', sym: 'm³', f: 1000 },
+  { id: 'sheng', zh: '台升', en: 'Taiwan sheng (台升)', f: 1.8039 },
+  { id: 'he', zh: '台合', en: 'Taiwan he (台合)', f: 0.18039 },
+  { id: 'dou', zh: '台斗', en: 'Taiwan dou (台斗)', f: 18.039 },
+  { id: 'cup', zh: '杯（240 毫升）', en: 'cup (240 mL)', f: 0.24 },
+  { id: 'tbsp', zh: '大匙', en: 'tablespoon', sym: '15 mL', f: 0.015 },
+  { id: 'tsp', zh: '小匙', en: 'teaspoon', sym: '5 mL', f: 0.005 },
+  { id: 'galus', zh: '加侖（美制）', en: 'US gallon', f: 3.785411784 },
+  { id: 'galuk', zh: '加侖（英制）', en: 'imperial gallon', f: 4.54609 },
+  { id: 'floz', zh: '液量盎司（美制）', en: 'US fluid ounce', f: 0.0295735295625 },
+];
+const TEMP = [
+  { id: 'c', zh: '攝氏', en: 'Celsius', sym: '°C', to: v => v, from: v => v },
+  { id: 'f', zh: '華氏', en: 'Fahrenheit', sym: '°F', to: v => (v - 32) * 5 / 9, from: v => v * 9 / 5 + 32 },
+  { id: 'k', zh: '絕對溫度', en: 'Kelvin', sym: 'K', to: v => v - 273.15, from: v => v + 273.15 },
+];
+const SPEED = [
+  { id: 'kmh', zh: '公里／小時', en: 'kilometers per hour', sym: 'km/h', f: 1 / 3.6 },
+  { id: 'ms', zh: '公尺／秒', en: 'meters per second', sym: 'm/s', f: 1 },
+  { id: 'mph', zh: '英里／小時', en: 'miles per hour', sym: 'mph', f: 0.44704 },
+  { id: 'knot', zh: '節', en: 'knot', sym: 'kn', f: 1852 / 3600 },
+];
+// Prices: a price per unit, so the factor is one over the unit's size.
+const perUnit = (list, ids) => ids.map(id => { const u = list.find(x => x.id === id); return { id, zh: u.zh, en: u.en, sym: u.sym, per: true, f: 1 / u.f }; });
+const PRICE_AREA = perUnit(AREA, ['ping', 'm2', 'jia', 'ha', 'ft2']);
+const PRICE_WEIGHT = [...perUnit(WEIGHT, ['jin', 'liang', 'kg', 'g', 'lb']), { id: 'g100', zh: '100 公克', en: '100 grams', per: true, f: 1 / 0.1 }];
+
+const CATEGORIES = [
+  { id: 'area', units: AREA, hints: ['1 坪 = 36 平方台尺 = 400/121 m² ≈ 3.3058 m²', '1 甲 = 10 分 = 2,934 坪 ≈ 0.96992 公頃'] },
+  { id: 'weight', units: WEIGHT, hints: ['1 台斤 = 16 台兩 = 600 公克', '1 台兩 = 10 台錢 = 37.5 公克'] },
+  { id: 'length', units: LENGTH, hints: ['1 台尺 = 10 台寸 = 10/33 公尺 ≈ 30.303 公分', '1 台丈 = 10 台尺'] },
+  { id: 'volume', units: VOLUME, hints: ['1 台升 = 10 台合 = 1.8039 公升', '1 杯 = 16 大匙 = 48 小匙'] },
+  { id: 'temp', units: TEMP, hints: ['°F = °C × 9/5 + 32', 'K = °C + 273.15'] },
+  { id: 'speed', units: SPEED, hints: ['1 節 = 1 海里／小時 = 1.852 公里／小時'] },
+  { id: 'price-area', units: PRICE_AREA, hints: ['每坪 1 萬 ≈ 每平方公尺 3,025'] },
+  { id: 'price-weight', units: PRICE_WEIGHT, hints: ['每台斤 60 = 每公斤 100 = 每 100 公克 10'] },
+  { id: 'year', units: [] },
+];
+
+function category(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[0]; }
+
+// A number as typed: commas and spaces are ignored, full-width digits are fine, and 千 萬 億 at the
+// end multiply ("1.5萬" is 15000). null if it isn't one.
+function parseNumber(text) {
+  let t = String(text).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 48))
+    .replace(/．|。/g, '.').replace(/－|−/g, '-').replace(/＋/g, '+').replace(/[,，\s]/g, '');
+  let k = 1;
+  const m = /(千|萬|万|億|亿)$/.exec(t);
+  if (m) { k = { 千: 1e3, 萬: 1e4, 万: 1e4, 億: 1e8, 亿: 1e8 }[m[1]]; t = t.slice(0, -1); }
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) return null;
+  const v = Number(t) * k;
+  return Number.isFinite(v) ? v : null;
+}
+
+// `n` with `digits` significant digits, no trailing zeros; commas if `group`; very large or small
+// numbers as 1.23e-7.
+function formatNumber(n, digits, group) {
+  if (!Number.isFinite(n)) return '';
+  if (n === 0) return '0';
+  const a = Math.abs(n);
+  if (a >= 1e15 || a < 1e-6) return Number(n.toPrecision(digits)).toExponential().replace('e+', 'e');
+  return new Intl.NumberFormat('en-US', { maximumSignificantDigits: digits, useGrouping: group }).format(n);
+}
+
+// Every unit of the category from `value` in unit `from`: { unitId: number }.
+function convert(cat, from, value) {
+  const units = category(cat).units, u = units.find(x => x.id === from);
+  if (!u || !Number.isFinite(value)) return {};
+  const base = u.to ? u.to(value) : value * u.f;
+  const out = {};
+  for (const x of units) out[x.id] = x.from ? x.from(base) : base / x.f;
+  return out;
+}
+
+// ---- years and dates ----
+// The ROC (民國) year of a Western year: 1912 is 民國 1; before it, 民前 (1911 is 民前 1).
+function rocOf(ad) { return ad >= 1912 ? ad - 1911 : -(1912 - ad); }  // negative: 民前
+
+// A Western year from an ROC year as typed: "113", "民國113", "民前5", "-5". null if not one.
+function adOfRoc(text) {
+  let t = String(text).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 48)).replace(/\s|年/g, '');
+  let before = false;
+  if (/^民前/.test(t)) { before = true; t = t.slice(2); } else if (/^民國/.test(t)) t = t.slice(2);
+  if (/^-/.test(t)) { before = !before; t = t.slice(1); }
+  if (!/^\d{1,4}$/.test(t) || Number(t) === 0) return null;
+  return before ? 1912 - Number(t) : Number(t) + 1911;
+}
+
+// The year's animal (0 = Rat) and 干支. 1984 is 甲子, a Rat year.
+function zodiacIndex(ad) { return ((ad - 4) % 12 + 12) % 12; }
+function ganzhi(ad) { return '甲乙丙丁戊己庚辛壬癸'[((ad - 4) % 10 + 10) % 10] + '子丑寅卯辰巳午未申酉戌亥'[zodiacIndex(ad)]; }
+
+function realDate(y, m, d) {
+  if (y < 1 || m < 1 || m > 12 || d < 1) return null;
+  const t = new Date(Date.UTC(y, m - 1, d));
+  t.setUTCFullYear(y);
+  return t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? { y, m, d } : null;
+}
+
+// An ROC date: "113/12/17", "113-12-17", "113.12.17", "113年12月17日", "1131217" or "991231".
+function parseRocDate(text) {
+  const t = String(text).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 48)).replace(/\s|日/g, '').replace(/^民國/, '');
+  let m = /^(\d{1,3})[/.\-年](\d{1,2})[/.\-月](\d{1,2})$/.exec(t);
+  if (!m) m = /^(\d{2,3})(\d{2})(\d{2})$/.exec(t);
+  if (!m || Number(m[1]) === 0) return null;
+  return realDate(Number(m[1]) + 1911, Number(m[2]), Number(m[3]));
+}
+
+// A Western date: "2024-12-17", "2024/12/17", "2024.12.17", "2024年12月17日" or "20241217".
+function parseAdDate(text) {
+  const t = String(text).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 48)).replace(/\s|日/g, '');
+  const m = /^(\d{4})[/.\-年](\d{1,2})[/.\-月](\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+  return m ? realDate(Number(m[1]), Number(m[2]), Number(m[3])) : null;
+}
+
+const pad2 = n => String(n).padStart(2, '0');
+function rocDateText(d) { return d.y >= 1912 ? `${d.y - 1911}/${pad2(d.m)}/${pad2(d.d)}` : ''; }
+function adDateText(d) { return `${d.y}-${pad2(d.m)}-${pad2(d.d)}`; }
+function weekdayOf(d) { return new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDay(); }
+function daysBetween(a, b) { return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000); }
+
 // ---------- page ----------
 const $ = id => document.getElementById(id);
 const host = window.chrome && window.chrome.webview;
-let B = null;  // the app's boot message
+let B = null;            // the app's boot message
+let S = null;            // its settings
+let from = { unit: null, text: '' };  // the unit typed in and what was typed, for this category
+let toastTimer = 0;
 
+// Without the app (a browser, headless screenshots): answers as main.cpp would.
+const fakeSettings = { lang: 'auto', cat: 'area', digits: 8, group: true, top: false };
 function send(m) {
-  if (host) host.postMessage(m);
-  else if (m === 'ready') setTimeout(() => receive({ t: 'boot', lang: 'auto', ui: /^zh/i.test(navigator.language) ? 'zh-TW' : 'en', version: '0.0.0' }), 0);
+  if (host) { host.postMessage(m); return; }
+  if (m.startsWith('set:')) { const [k, v] = m.slice(4).split('='); fakeSettings[k] = k === 'digits' ? Number(v) : k === 'cat' ? v : v === '1'; }
+  if (m === 'ready' || m.startsWith('set:'))
+    setTimeout(() => receive({ t: 'boot', ui: /^zh/i.test(navigator.language) ? 'zh-TW' : 'en', version: '0.0.0', settings: { ...fakeSettings }, test: true }), 0);
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function toast(text, bad) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.toggle('bad', !!bad);
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2000);
+}
+
+const COPY_ICON = '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+
+function unitName(u) {
+  const main = lang === 'zh-TW' ? u.zh : u.en;
+  const sub = lang === 'zh-TW' ? (u.sym || '') : u.zh + (u.sym ? ' · ' + u.sym : '');
+  return u.per ? [tr('perUnit', main), sub] : [main, sub];
+}
+
+function drawCats() {
+  $('cats').innerHTML = CATEGORIES.map(c => `<button role="tab" data-cat="${c.id}"${c.id === S.cat ? ' class="on" aria-selected="true"' : ''}>${esc(tr('c_' + c.id))}</button>`).join('');
+}
+
+function drawUnits() {
+  const cat = category(S.cat);
+  const year = cat.id === 'year';
+  $('yearExtra').hidden = !year;
+  const units = year ? [{ id: 'ad', name: [tr('adYear'), ''] }, { id: 'roc', name: [tr('rocYear'), tr('rocYearHint')] }] : cat.units.map(u => ({ id: u.id, name: unitName(u) }));
+  $('units').innerHTML = units.map(u => `<div class="unit" data-unit="${u.id}"><div class="name"><b>${esc(u.name[0])}</b>${u.name[1] ? `<small>${esc(u.name[1])}</small>` : ''}</div>` +
+    `<input inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="${esc(u.name[0])}"><button data-copy title="${esc(tr('copy'))}" aria-label="${esc(tr('copy'))} ${esc(u.name[0])}">${COPY_ICON}</button></div>`).join('');
+  $('hints').innerHTML = (cat.hints || []).map(h => `<p>${esc(h)}</p>`).join('') + (cat.id.startsWith('price') ? `<p>${esc(tr('priceNote'))}</p>` : '');
+  const typed = from.unit && document.querySelector(`#units [data-unit="${from.unit}"] input`);
+  if (typed) typed.value = from.text;  // drawn again (a setting changed): what was typed stays
+  fill();
+}
+
+// Fills every field from the one typed in (that one keeps what was typed).
+function fill() {
+  const rows = [...document.querySelectorAll('#units .unit')];
+  for (const r of rows) r.classList.toggle('from', r.dataset.unit === from.unit);
+  if (S.cat === 'year') { fillYear(); return; }
+  const v = from.unit ? parseNumber(from.text) : null;
+  const out = v === null ? {} : convert(S.cat, from.unit, v);
+  for (const r of rows) {
+    const input = r.querySelector('input');
+    if (r.dataset.unit === from.unit) { input.classList.toggle('bad', from.text.trim() !== '' && v === null); continue; }
+    input.value = v === null ? '' : formatNumber(out[r.dataset.unit], S.digits, S.group);
+    input.classList.remove('bad');
+  }
+}
+
+function fillYear() {
+  let ad = null;
+  if (from.unit === 'ad') { const t = from.text.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 48)).trim(); ad = /^\d{1,4}$/.test(t) && Number(t) > 0 ? Number(t) : null; }
+  if (from.unit === 'roc') ad = adOfRoc(from.text);
+  const adIn = document.querySelector('[data-unit="ad"] input'), rocIn = document.querySelector('[data-unit="roc"] input');
+  if (from.unit === 'roc') adIn.value = ad === null ? '' : String(ad);
+  if (from.unit === 'ad') { const r = ad === null ? null : rocOf(ad); rocIn.value = r === null ? '' : r > 0 ? String(r) : '民前 ' + -r; }
+  const typed = from.unit === 'ad' ? adIn : from.unit === 'roc' ? rocIn : null;
+  if (typed) typed.classList.toggle('bad', from.text.trim() !== '' && ad === null);
+  const shown = ad === null ? new Date().getFullYear() : ad;
+  const r = rocOf(shown), animal = tr('zodiac').split(' ')[zodiacIndex(shown)];
+  $('yearInfo').innerHTML = `<b>${esc(r > 0 ? tr('rocText', r) : tr('rocBefore', -r))}</b><span>${shown} · ${esc(ganzhi(shown))} · ${esc(tr('yearInfo', animal))}</span>`;
+}
+
+function fillDate(which) {
+  const text = $(which).value;
+  const d = which === 'rocDate' ? parseRocDate(text) : parseAdDate(text);
+  const other = which === 'rocDate' ? $('adDate') : $('rocDate');
+  $(which).classList.toggle('bad', text.trim() !== '' && !d);
+  $('dateNote').classList.toggle('bad', text.trim() !== '' && !d);
+  if (!d) { other.value = ''; $('dateNote').textContent = text.trim() ? tr('badDate') : ''; return; }
+  other.value = which === 'rocDate' ? adDateText(d) : rocDateText(d);
+  const now = new Date(), today = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+  const n = daysBetween(today, d);
+  $('dateNote').textContent = tr('weekdays').split(' ')[weekdayOf(d)] + ' · ' + (n === 0 ? tr('today') : n < 0 ? tr('daysAgo', -n) : tr('daysAhead', n));
 }
 
 function applyLanguage() {
   document.documentElement.lang = lang;
   document.title = tr('appName');
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tr(e.dataset.t); });
-  $('hello').textContent = tr('hello', tr('appName'));
+  document.querySelectorAll('[data-tip]').forEach(e => { e.title = tr(e.dataset.tip); e.setAttribute('aria-label', tr(e.dataset.tip)); });
+  $('about').textContent = tr('about', B.version);
+  $('pin').classList.toggle('on', S.top);
+  $('pin').setAttribute('aria-pressed', S.top ? 'true' : 'false');
+  drawCats();
+  drawUnits();
+  if ($('rocDate').value) fillDate('rocDate'); else if ($('adDate').value) fillDate('adDate');
+}
+
+function fillSettings() {
+  $('lang').value = S.lang;
+  $('digits').innerHTML = [4, 5, 6, 7, 8, 9, 10, 12, 15].map(n => `<option value="${n}">${n}</option>`).join('');
+  $('digits').value = String(S.digits);
+  $('group').checked = S.group;
+  $('top').checked = S.top;
 }
 
 function receive(m) {
   if (m.t === 'boot') {
+    const catBefore = S && S.cat;
     B = m;
+    S = m.settings;
+    if (!CATEGORIES.some(c => c.id === S.cat)) S.cat = 'area';
+    if (catBefore && catBefore !== S.cat) from = { unit: null, text: '' };
     setLanguage(m.ui);
-    $('lang').value = m.lang;
     applyLanguage();
+    if (!$('settings').hidden) fillSettings();
     document.body.classList.remove('loading');
+  } else if (m.t === 'toast') {
+    toast(tr(m.key), true);
   }
 }
 
+// ---- events ----
+$('cats').onclick = e => {
+  const b = e.target.closest('[data-cat]');
+  if (!b || b.dataset.cat === S.cat) return;
+  S.cat = b.dataset.cat;
+  from = { unit: null, text: '' };
+  drawCats();
+  drawUnits();
+  send('set:cat=' + S.cat);
+};
+$('units').oninput = e => {
+  const row = e.target.closest('[data-unit]');
+  if (!row) return;
+  from = { unit: row.dataset.unit, text: e.target.value };
+  fill();
+};
+$('units').onclick = e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const v = b.closest('[data-unit]').querySelector('input').value.trim();
+  if (!v) return;
+  send('copy:' + v);
+  toast(tr('copied', v));
+};
+$('rocDate').oninput = () => fillDate('rocDate');
+$('adDate').oninput = () => fillDate('adDate');
+$('pin').onclick = () => send('set:top=' + (S.top ? '0' : '1'));
+$('openSettings').onclick = () => { fillSettings(); $('settings').hidden = false; $('done').focus(); };
+$('done').onclick = () => { $('settings').hidden = true; };
+$('settings').onmousedown = e => { if (e.target === $('settings')) $('settings').hidden = true; };
 $('lang').onchange = () => send('lang:' + $('lang').value);
-document.addEventListener('keydown', e => { if (e.key === 'F5' || (e.ctrlKey && /^[rpfgu]$/i.test(e.key))) e.preventDefault(); });
+$('digits').onchange = () => send('set:digits=' + $('digits').value);
+$('group').onchange = () => send('set:group=' + ($('group').checked ? '1' : '0'));
+$('top').onchange = () => send('set:top=' + ($('top').checked ? '1' : '0'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('settings').hidden) { $('settings').hidden = true; e.preventDefault(); return; }
+  if (e.key === 'F5' || (e.ctrlKey && /^[rpfgu]$/i.test(e.key))) e.preventDefault();
+});
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => e.preventDefault());
 if (host) host.addEventListener('message', e => receive(e.data));
